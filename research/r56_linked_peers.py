@@ -83,7 +83,8 @@ def correlation_matrix(history):
     for period in (history[:, :30], history[:, 30:]):
         standard = period - period.mean(axis=1, keepdims=True)
         norm = np.linalg.norm(standard, axis=1, keepdims=True)
-        unit = np.divide(standard, norm, out=np.full_like(standard, np.nan), where=norm > 0)
+        has_variation = np.ptp(period, axis=1, keepdims=True) > 0
+        unit = np.divide(standard, norm, out=np.full_like(standard, np.nan), where=has_variation & (norm > 0))
         matrices.append(unit @ unit.T)
     return np.minimum(*matrices)
 
