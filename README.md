@@ -8,3 +8,6 @@
 | 理解未来八小时如何取舍 | [12 轮研究计划](PLAN.md) |
 | 核对长期要求及评审权限 | [用户原则](research/PRINCIPLES.md)、[协作规范](AGENTS.md) |
 | 冻结某个计算、追溯已关闭的证据 | [字段接口](research/DATA.md)、[归档索引](archive/README.md) |
+| 复算本批发现段研究 | [R53 成交额比较](research/R53-results.md)、[R54 开盘与盘中比较](research/R54-results.md) |
+
+复算程序使用 Python 和 DuckDB，读取 [DATA](research/DATA.md) 约定的本地原始文件。GitHub 保留研究文档、脚本、日期集和紧凑汇总。完整归档、逐日研究输出和行情数据库保存在本地。
