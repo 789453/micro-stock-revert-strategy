@@ -44,8 +44,8 @@ def predict(z, cal, blocks, monotone=None):
     labels = z.a3-z.groupby("n").a3.transform("mean")
     x = ranks(z, list(dict.fromkeys(sum(blocks.values(), []))))
     z["q"] = (x.e+x.r)/2
-    z["xf"] = x.f
-    for c in ["i","v","u"]:
+    z["xf"] = x.f if "f" in x else ranks(z, ["f"]).f
+    for c in ["i","v","u","x","s","margin"]:
         if c in x:
             z["x"+c] = x[c]
     z["H"] = x.h
@@ -107,5 +107,3 @@ if __name__=="__main__":
     if "--reuse-features" not in sys.argv:
         extend()
     run()
-
-
