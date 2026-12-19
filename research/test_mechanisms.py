@@ -81,3 +81,52 @@ def test_absorption_against_explicit_weighted_dummies():
     expected = x-dummy@np.linalg.lstsq(sw*dummy,sw*x,rcond=None)[0]
     actual,_ = absorb(x.copy(),ids,w)
     np.testing.assert_allclose(actual,expected,atol=1e-8)
+
+def test_rank_halves_and_fixed_quota():
+    from r76_rank import position, spearman
+    from r77_quota import lock
+    r = np.arange(50)
+    z = pd.DataFrame(dict(n=1, B=50-r, a3=50-r, ts_code=r,board=r%2,bucket=5))
+    assert position(r,np.full(50,50)).tolist()==["H"]*10+["H2"]*10+["M"]*10+["L2"]*10+["L"]*10
+    ic = spearman(z).iloc[0]
+    np.testing.assert_allclose(ic[["front","back","IC"]],[.5,.5,1])
+    z.loc[10:19,"board"] = 1
+    p = lock(z)
+    assert not set(p["J"].ts_code).intersection(p["H"].ts_code)
+    assert p["J"].shared.sum()==5
+    assert p["H"].board.value_counts().to_dict()==p["J"].board.value_counts().to_dict()
+
+
+def test_ceiling_examples():
+    from r78_bound import ceiling, conditional
+    lo = np.array([-.02,.02,.04])
+    hi = np.array([-.02,.08,.12])
+    # With a compulsory loss, a high outlier need not be taken at its full value.
+    assert ceiling(lo,hi)["upper"]>=conditional(hi)-1e-12
+    assert ceiling(np.array([1.,2.]),np.array([4.,3.]))["status"]=="common_positive"
+    assert ceiling(-hi-1,-hi)["status"]=="no_positive_mean"
+    fixed = np.array([-.01,.03,.01,.02])
+    np.testing.assert_allclose(ceiling(fixed,fixed)["upper"],conditional(fixed))
+
+def test_certificate_eliminates_an_extreme_winner():
+    from fractions import Fraction
+    from r78_certificate import witness
+    from r78_bound import ceiling
+    # The unconstrained high endpoint 1000 is clipped in the optimum.
+    hi = np.array([-2.,4.,1000.])
+    low = np.array([-4.,-1.,-2.])
+    proof = witness([-2,4,1000])
+    assert proof["k"]==1 and proof["A"]=="2" and proof["B"]=="20"
+    assert Fraction(proof["square"])==Fraction(112,3)
+    np.testing.assert_allclose(ceiling(low,hi)["upper"],proof["upper"])
+    assert witness([0,2,3])["k"]==1  # 2 is exactly on the plane and stays active.
+    assert Fraction(witness([0,2,3])["square"])==112
+    assert witness([0,-2,1])["upper"]==0
+    assert witness([1,2,3])["upper"] is None
+
+
+def test_fixed_phase_spread():
+    from r75_size import spread
+    q = pd.DataFrame(dict(direction=[1,1,-1],D=[.0002,.0002,-.0002],J=[.004,.004,-.004]))
+    np.testing.assert_allclose(spread(q,"D")/2,.0001)
+    np.testing.assert_allclose(spread(q,"J"),.004)
