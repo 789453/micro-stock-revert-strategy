@@ -113,10 +113,10 @@ def calendar():
     return cal
 
 
-def read_panel(cal):
+def read_panel(cal, work=WORK):
     pieces, opportunities = [], []
     for year in range(2014, 2024):
-        x = pd.read_parquet(WORK / f"{year}.parquet")
+        x = pd.read_parquet(work / f"{year}.parquet")
         for k, group in [(str(j), x[x.bucket == j]) for j in [5,10,20,50,100]] + [
                 ("bottom10", x[x.bucket <= 10]), ("bottom20", x[x.bucket <= 20])]:
             opportunities.append(dict(year=year, bucket=k, days=group.n.nunique(),
@@ -174,13 +174,13 @@ def interval(x, months):
     return [x.mean(), x.mean()-1.96*se, x.mean()+1.96*se]
 
 
-def summarize(z, cal, folds, opportunities):
+def summarize(z, cal, folds, opportunities, *, run="r57", work=WORK, extra=()):
     d = cal[cal.year>=2016].copy()
     d["candidates"] = z.groupby("n").size().reindex(d.index, fill_value=0)
     d["locked"] = d.candidates >= 10
     d["mature"] = d.index + 3 < len(cal)
     d["common"] = d.locked & d.mature
-    measure = OUTCOMES + RISK + ["q","xf","h"]
+    measure = OUTCOMES + RISK + ["q","xf","h", *extra]
     top = {}
     ic_sample = z[z.a3.notna()]
     ic_ranks = ic_sample.groupby("n")[[*MODELS,"a3"]].rank()
@@ -212,7 +212,7 @@ def summarize(z, cal, folds, opportunities):
     for k in ["B","M"]:
         for col in ["y3","a3","tail"]:
             d["Cminus"+k+"_"+col] = d["C_"+col] - d[k+"_"+col]
-    d.to_csv(WORK/"daily.csv")
+    d.to_csv(work/"daily.csv")
     a = d[d.common]
     def report(g):
         result = dict(days=len(g), disagreements=int((g.in_count>0).sum()),
@@ -236,7 +236,7 @@ def summarize(z, cal, folds, opportunities):
             sizes[name][k] = dict(days=len(means), slots=len(sub), **means.mean().to_dict())
     ci = {k:interval(a["Cminus"+k+"_y3"],a.month) for k in ["B","M"]}
     summary = dict(opportunities=opportunities, folds=folds, both_positive=sum(
-        row["C"]["f"]>0 and row["C"]["fq"]>0 for row in folds),
+        row["C"].get("f",0)>0 and row["C"].get("fq",0)>0 for row in folds),
         counts=dict(days=len(d),locked=int(d.locked.sum()),mature_locked=int((d.mature & d.locked).sum()),
                     missing=int((d.locked & d.mature & ~d.common).sum())),
         full=report(a), late=report(a[a.year>=2022]), intervals=ci, auxiliary=aux,
@@ -245,6 +245,9 @@ def summarize(z, cal, folds, opportunities):
         IC={k:dict(days=d[k+"_ic"].count(),mean=d[k+"_ic"].mean(),
                    icir=d[k+"_ic"].mean()/d[k+"_ic"].std(),
                    rolling_mean=d[k+"_ic60"].mean(),rolling_icir=d[k+"_icir"].mean()) for k in MODELS})
+    if run != "r57":
+        summary.pop("both_positive")
+        return summary, d
     path = HERE/"r57_results.json"
     path.write_text(pd.Series(summary).to_json(indent=2,double_precision=12),encoding="utf8")
     print(summary["counts"],summary["both_positive"],ci)
@@ -260,4 +263,5 @@ if __name__ == "__main__":
     z, opp = read_panel(cal)
     z, folds = fit(z, cal)
     summarize(z, cal, folds, opp)
+
 
