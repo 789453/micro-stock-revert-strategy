@@ -37,3 +37,41 @@ python -m pytest -q research/test_daily_reversal.py
 - R57、R58、R60、R61、R64、R67 的年度候选按各卡条件在统一宽市场上求机会数。各臂收益只按该卡交易池计算。r57_rolling.py 中按日期聚合，三日主标签的完整交集与辅助分母分开。R67 的弱市不作预测。R61 对原有排名做事后 OLS，不把残差放回策略。
 
 本地交互版由 python research/build_daily_report.py 生成，另用 Python 的 Markdown 与 Beautiful Soup 4。两幅图和全部 81 行内嵌，打开 research/DAILY_REPORT.html 即可离线阅读。文中通向原卡与程序的链接指向 GitHub 研究分支。
+
+## 微盘反转机制专题 R70–R78
+
+[正文](MECHANISM_REPORT.md) 和 [离线阅读版](MECHANISM_REPORT.html) 采用相同的汇总。离线阅读版含七个弱段、十六折内外估计、同档对照的年度分解与状态切换，以及两种固定预算下的条件上界。直接打开 HTML 即可。运行研究需要本地已存在的原项目行情、日历、上一批研究候选与日表。仅看报告、重建图和离线页面不需要股票输入。
+
+|工作|新增依赖与边界|
+|---|---|
+|[R70](R70-v2.md) 非对称风险|R64 的年度结果、R65 共同日、R69 冻结名单，先前的交易日历和日线。|
+|[R71](R71-v2.md) 融资构成|原日期与板块、日线及原融资字段。无配对，程序的 --built 只在本机已有冻结公式结果时使用。|
+|[R72](R72-v2.md) 交易时钟|R60 的年度回撤池，加双日换手与基准窗口，--built 可复用本地研究输出。|
+|[R73](R73-v2.md) 个股弹性|R64 年度池与既有 R57 状态。先生成滚动结果，其共同日报价供 R76–77 使用。|
+|[R74](R74-v2.md) 财务与资金|R60 年度池与点时年报，--built 只跳过生成研究特征，固定效应按预案迭代至上限仍未收敛。|
+|[R75](R75-v2.md) 规模组|独立组收益，沿用 R57 日历与 R73 折期函数。--built 复用各档已有报价。|
+|[R76](R76-v2.md) 排序与 [R77](R77-v1.md) 配额|输入既有 R73 的 scored.parquet，R77 另用 R76 的共同日。R71 的循环抽样函数被沿用。|
+|[R78](R78-v1.md) 数学界|仅用 R77 日表的两个三日报价、日期序号及原日历。[证书](R78-certificate.md)按整数复核平方界，读取原 R78 数值供比较。|
+
+在已完成的本机环境从根目录按依赖复算。每个脚本会重新写出自己对应的结果；不需要复算时直接阅读 JSON。线程限制使用 threadpoolctl，固定效应另用 SciPy 稀疏矩阵。不得从预览版或核算上界中提取交易动作。
+
+```powershell
+python research/r70_asymmetry.py
+python research/r71_margin.py
+python research/r72_inventory.py
+python research/r73_transfer.py
+python research/r74_flexibility.py
+python research/r75_size.py
+python research/r76_rank.py
+python research/r77_quota.py
+python research/r78_bound.py
+python research/r78_certificate.py
+```
+
+仅重建专题报告与手造算例测试时使用以下命令。图表和 HTML 由已提交的文本与数值直接生成，离线版的外部参考、卡片与 JSON 链接需要联网或仓库访问权。
+
+```powershell
+python research/plot_mechanisms.py
+python research/build_mechanism_report.py
+python -m pytest -q research
+```

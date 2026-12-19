@@ -17,3 +17,8 @@ DataEver 根目录为 D:/Trading/data_ever_26_3_14/data。用只读连接或直�
 - R57–R69 的日线另用 vol，daily_basic 另用 pe_ttm、pb、ps_ttm、turnover_rate。moneyflow 取 buy_sm_amount、sell_sm_amount。单位抵消与历史窗口按各卡。
 - R64 从既有 silver/stock_fina_indicator.parquet 直接用 ts_code、ann_date、end_date、ocf_to_debt、debt_to_assets。年末先按当时可见的最近年度，再按其已披露版本取值，日期严格早于 T−3。
 - 原始文件只读。本地 scratch/rNN 为该轮研究产生的年度公式结果、名单或日聚合。复算依赖见 [REPRODUCE](REPRODUCE.md)。
+
+## R70–R78 日频专题
+
+- R70、R72、R75 沿用上述行情和交易板块、既有会话及日频研究结果。R71 直接按 ts_code、trade_date 使用同一 silver 下 stock_margin_detail.parquet 的 rzye、rzmre、rzche，研究时钟滞后一交易日收盘。
+- R74 使用 stock_fina_indicator.parquet 的 netdebt 和 roe_dt，披露版本时钟同 R64。R73、R76–78 只依赖前序研究输出，具体输入见各卡及[复算说明](REPRODUCE.md)。

@@ -1,6 +1,10 @@
 # A 股微盘反转研究
 
-**2026-12-19 日频研究结案**　[完整研究报告](research/DAILY_REPORT.md) · [全部夏普范围](research/R68-results.md) · [复算说明](research/REPRODUCE.md)
+**2026-12-19 微盘反转机制专题**　[研究报告](research/MECHANISM_REPORT.md) · [离线交互版](research/MECHANISM_REPORT.html) · [数学证书](research/R78-certificate.md)
+
+1,442 个共同日上，在前十与同板块同规模替代组之间，即使允许事后任意混合，三个起点的零摩擦条件夏普上界最高为 2.665。整榜切换不足以解决共同风险。该结论不外推至逐股选择或完整账户。
+
+**前一批日频研究**　[完整研究报告](research/DAILY_REPORT.md) · [全部夏普范围](research/R68-results.md) · [复算说明](research/REPRODUCE.md)
 
 十年输入、16 折半年滚动，81 条条件报价中最高毛夏普 1.78，假设每笔往返 30 bp 后最高 0.90。无账户或分钟策略晋级。
 
