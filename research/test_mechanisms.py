@@ -39,3 +39,20 @@ def test_margin_counterfactual():
         np.testing.assert_allclose(day[["N", "L", "G"]], [[.04,.04,.20]]*2)
         assert margin.pairs(day).tolist()==[[0,1]]
         np.testing.assert_allclose(day[["y1","y3","y5","gap"]], 0)
+
+def test_new_and_old_turnover_clock():
+    from r72_inventory import regress
+    from itertools import product
+    x = np.array(list(product([-.25, .25], repeat=3)))
+    # A fixed board effect and the sign reversal of the older trading clock.
+    y = 2+0.004*x[:,0]*x[:,1]-0.004*x[:,0]*x[:,2]
+    np.testing.assert_allclose(regress(x, y[:,None], np.zeros(len(x),int)),
+                               [.001,.001,0.], atol=1e-14)
+    x[:,2] = x[:,1]
+    assert regress(x, y[:,None], np.zeros(len(x),int)) is None
+
+
+def test_blocks_keep_the_event_denominator():
+    values = pd.Series([.0004]*25, index=np.arange(0,100,4))
+    np.testing.assert_allclose(margin.circular_ci(values,100,7101,times=50), [.0004,.0004])
+    assert np.isnan(margin.circular_ci(pd.Series(dtype=float),100,7101)).all()
