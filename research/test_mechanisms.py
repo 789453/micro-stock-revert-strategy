@@ -56,3 +56,28 @@ def test_blocks_keep_the_event_denominator():
     values = pd.Series([.0004]*25, index=np.arange(0,100,4))
     np.testing.assert_allclose(margin.circular_ci(values,100,7101,times=50), [.0004,.0004])
     assert np.isnan(margin.circular_ci(pd.Series(dtype=float),100,7101)).all()
+
+def test_transfer_partial_slope():
+    from r73_transfer import transfer, within
+    x = np.tile(np.linspace(-.4,.4,20),40)
+    names = np.repeat(np.arange(40),20)
+    stocks = pd.Series(np.linspace(-.03,.03,40))
+    u = .8 + names*.04 + .12*x + stocks[names].to_numpy()*x*.35
+    t = pd.DataFrame(dict(ts_code=names,month=np.tile(np.arange(5),160),p=x,u=u))
+    stats,rows = within(t)
+    val = transfer(stocks,rows,stats.index)
+    np.testing.assert_allclose(val["coef"],.35)
+    assert np.isnan(transfer(stocks*0+.1,rows,stats.index)["coef"])
+
+
+def test_absorption_against_explicit_weighted_dummies():
+    from r74_flexibility import absorb
+    rng = np.random.default_rng(81514)
+    ids = [rng.integers(0,n,120) for n in (10,12,7,4)]
+    w = rng.uniform(.1,1.,120)
+    dummy = np.column_stack([np.eye(g.max()+1)[g] for g in ids])
+    x = rng.normal(size=(120,5))
+    sw = np.sqrt(w[:,None])
+    expected = x-dummy@np.linalg.lstsq(sw*dummy,sw*x,rcond=None)[0]
+    actual,_ = absorb(x.copy(),ids,w)
+    np.testing.assert_allclose(actual,expected,atol=1e-8)
