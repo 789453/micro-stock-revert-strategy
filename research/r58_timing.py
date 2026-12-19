@@ -39,10 +39,16 @@ def extend():
     db.close()
 
 
-def predict(z, cal, blocks, monotone=None):
+def predict(z, cal, blocks, monotone=None, *, cashflow_test=False):
     days = z.n.to_numpy()
     labels = z.a3-z.groupby("n").a3.transform("mean")
-    x = ranks(z, list(dict.fromkeys(sum(blocks.values(), []) + ["e","r","f"])))
+    x = ranks(z, list(dict.fromkeys([c for c in sum(blocks.values(), []) if c!="qc"] + ["e","r","f"])))
+    if cashflow_test:
+        # Financial strength is a difference of ranks, not a rank of a difference.
+        financial = ranks(z,["cash","debt"])
+        z["qc"] = x["qc"] = (financial.cash-financial.debt)/2
+        penalized = z.a3-.05*z["tail"]
+        centered = penalized-penalized.groupby(z.n).transform("mean")
     z["q"] = (x.e+x.r)/2
     z["xf"] = x.f
     for c in ["i","v","u","x","s","margin","k","s0"]:
@@ -59,19 +65,24 @@ def predict(z, cal, blocks, monotone=None):
         weights = 1/hist.groupby(hist).transform("size")
         row = dict(start=str(start.date()), train_days=hist.nunique(),train_slots=int(match.sum()),
                    predicted=int(test.sum()))
+        if cashflow_test and hist.nunique()<60:
+            row["predicted"] = 0
+            folds.append(row)
+            continue
         for k, cols in blocks.items():
             params = dict(objective="regression", learning_rate=.05, num_leaves=7,
                           min_data_in_leaf=200,max_bin=31,seed=58,deterministic=True,
                           force_col_wise=True,num_threads=6,verbosity=-1)
             if monotone and k in monotone:
                 params["monotone_constraints"] = [monotone[k].get(c,0) for c in cols]
-            data = lgb.Dataset(x.loc[match,cols],labels[match],weight=weights/weights.mean())
+            target = centered if cashflow_test and k in ("M","C") else labels
+            data = lgb.Dataset(x.loc[match,cols],target[match],weight=weights/weights.mean())
             model = lgb.train(params,data,num_boost_round=60)
             z.loc[test,k] = model.predict(x.loc[test,cols],num_threads=6)
             row[k] = dict(zip(cols,model.feature_importance("gain").tolist()))
         folds.append(row)
         print(row["start"],flush=True)
-    return z.loc[z.date.dt.year>=2016].copy(),folds
+    return z.loc[(z.date.dt.year>=2016) & z.C.notna()].copy(),folds
 
 
 def phases(d):
