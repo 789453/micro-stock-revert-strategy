@@ -192,9 +192,19 @@ def summarize(z, cal, folds, opportunities, *, run="r57", work=WORK, extra=()):
     d = d.join(pool.add_prefix("pool_"))
     for k in MODELS:
         d[k+"_ic"] = corr[k]
-        online = d[k+"_ic"].shift(3).rolling(60, min_periods=60)
-        d[k+"_ic60"] = online.mean()
-        d[k+"_icir"] = online.mean()/online.std()
+        matured = d[k+"_ic"].shift(3)
+        if run == "r67":
+            # Last sixty valid non-weak readings known on the original clock.
+            online = matured.dropna().rolling(60)
+            stamp = d.index[matured.notna()].to_numpy()
+            ix = np.searchsorted(stamp,d.index,side="right")-1
+            for key,series in [("_ic60",online.mean()),("_icir",online.mean()/online.std())]:
+                d[k+key] = series.reset_index(drop=True).reindex(ix).to_numpy()
+                d.loc[d.state=="weak",k+key] = np.nan
+        else:
+            online = matured.rolling(60, min_periods=60)
+            d[k+"_ic60"] = online.mean()
+            d[k+"_icir"] = online.mean()/online.std()
         chosen = z.groupby("n")[k].rank(ascending=False, method="first") <= 10
         a = z[chosen & z.n.map(d.locked)]
         top[k] = a

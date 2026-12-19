@@ -51,7 +51,7 @@ def predict(z, cal, blocks, monotone=None, *, cashflow_test=False):
         centered = penalized-penalized.groupby(z.n).transform("mean")
     z["q"] = (x.e+x.r)/2
     z["xf"] = x.f
-    for c in ["i","v","u","x","s","margin","k","s0"]:
+    for c in ["i","v","u","x","s","margin","k","s0","g0","g2"]:
         if c in x:
             z["x"+c] = x[c]
     z["H"] = x.h
