@@ -11,3 +11,9 @@ DataEver 根目录为 D:/Trading/data_ever_26_3_14/data。用只读连接或直�
 | 后置执行 | silver/stock_stk_limit.parquet、silver/stock_suspend_d.parquet；research_2024_2026 下的 research_stock_daily_features_2024_2026.duckdb、research_multifreq_2024_2026.duckdb | stock.price_limit、stock.suspend 及 minute.bars_5m 按各自时钟使用。价格路径、成交代理、实际模拟账本分别陈述 |
 
 字段单位沿用输入。具体版本的字段选择与结果资格由对应实验卡说明。
+
+## 本批日频扩展
+
+- R57–R69 的日线另用 vol，daily_basic 另用 pe_ttm、pb、ps_ttm、turnover_rate。moneyflow 取 buy_sm_amount、sell_sm_amount。单位抵消与历史窗口按各卡。
+- R64 从既有 silver/stock_fina_indicator.parquet 直接用 ts_code、ann_date、end_date、ocf_to_debt、debt_to_assets。年末先按当时可见的最近年度，再按其已披露版本取值，日期严格早于 T−3。
+- 原始文件只读。本地 scratch/rNN 为该轮研究产生的年度公式结果、名单或日聚合。复算依赖见 [REPRODUCE](REPRODUCE.md)。

@@ -67,4 +67,3 @@ if __name__=="__main__":
     print(t.sort_values("adjusted").tail(5).to_string(index=False))
     if q is not None:
         print(t.sort_values("upper").tail(4).to_string(index=False))
-

@@ -46,4 +46,3 @@ if __name__=="__main__":
     print(s["full"])
     print([(g["P"]["r2"],g["W"]["r2"]) for g in s["phases"].values()])
     print(s["weak"])
-

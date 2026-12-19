@@ -43,4 +43,3 @@ if __name__=="__main__":
     s = analyze(d)
     (HERE/"r66_results.json").write_text(pd.Series(s).to_json(indent=2,double_precision=12),encoding="utf8")
     print(s)
-

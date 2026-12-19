@@ -82,7 +82,7 @@ def predict(z, cal, blocks, monotone=None, *, cashflow_test=False):
             row[k] = dict(zip(cols,model.feature_importance("gain").tolist()))
         folds.append(row)
         print(row["start"],flush=True)
-    return z.loc[(z.date.dt.year>=2016) & z.C.notna()].copy(),folds
+    return z.loc[(z.date.dt.year>=2016) & z[next(iter(blocks))].notna()].copy(),folds
 
 
 def phases(d):

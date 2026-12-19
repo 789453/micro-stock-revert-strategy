@@ -64,3 +64,26 @@ def test_support_bound_and_integer_threshold():
             k = minimum(n,target)
             assert upper(n,k-1)<target<=upper(n,k)
 
+def test_first_sell_clock_keeps_original_capital_units():
+    from r69_clock import components
+    overnight, first, end = components(99/96-1,95/99-1,97/96-1)
+    assert np.allclose([overnight,first,end],[-4/96,-1/96,2/96])
+
+
+def test_tied_defensive_ranks_use_code_order():
+    from r65_defensive import select
+    from r57_rolling import OUTCOMES
+    # At the cut-off (11,9) and (10,10) must tie despite division roundoff.
+    x = pd.DataFrame({"n":[1]*11,"ts_code":list("ABCDEFGHIJK"),
+                      "bucket":[5]*11,"sigma":[11,10,1,2,3,4,5,6,7,8,9],
+                      "turn":[9,10,11,1,2,3,4,5,6,7,8],"past":[0]*11,"h":[0]*11})
+    for k in OUTCOMES:
+        x[k] = [1.,0.]+[0.]*9
+    assert np.isclose(select(x).loc[1,"F_y3"],.1)
+
+
+def test_bootstrap_weights_behave_as_synchronized_months():
+    from r68_uncertainty import block_counts
+    w = block_counts()
+    assert w.shape==(10000,96)
+    assert (w.sum(axis=1)==96).all()

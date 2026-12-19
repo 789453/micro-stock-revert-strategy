@@ -123,4 +123,3 @@ def run(d):
 if __name__=="__main__":
     WORK.mkdir(exist_ok=True,parents=True)
     run(panel())
-
