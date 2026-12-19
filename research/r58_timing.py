@@ -42,10 +42,10 @@ def extend():
 def predict(z, cal, blocks, monotone=None):
     days = z.n.to_numpy()
     labels = z.a3-z.groupby("n").a3.transform("mean")
-    x = ranks(z, list(dict.fromkeys(sum(blocks.values(), []))))
+    x = ranks(z, list(dict.fromkeys(sum(blocks.values(), []) + ["e","r","f"])))
     z["q"] = (x.e+x.r)/2
-    z["xf"] = x.f if "f" in x else ranks(z, ["f"]).f
-    for c in ["i","v","u","x","s","margin"]:
+    z["xf"] = x.f
+    for c in ["i","v","u","x","s","margin","k","s0"]:
         if c in x:
             z["x"+c] = x[c]
     z["H"] = x.h

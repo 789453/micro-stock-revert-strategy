@@ -113,7 +113,7 @@ def calendar():
     return cal
 
 
-def read_panel(cal, work=WORK):
+def read_panel(cal, work=WORK, cap=20):
     pieces, opportunities = [], []
     for year in range(2014, 2024):
         x = pd.read_parquet(work / f"{year}.parquet")
@@ -121,7 +121,7 @@ def read_panel(cal, work=WORK):
                 ("bottom10", x[x.bucket <= 10]), ("bottom20", x[x.bucket <= 20])]:
             opportunities.append(dict(year=year, bucket=k, days=group.n.nunique(),
                                       names=group.ts_code.nunique(), slots=len(group)))
-        pieces.append(x[x.bucket <= 20].copy())
+        pieces.append(x[x.bucket <= cap].copy())
     z = pd.concat(pieces, ignore_index=True).sort_values(["n", "ts_code"]).reset_index(drop=True)
     z["date"] = z.n.map(cal.date)
     return z, opportunities
@@ -263,5 +263,3 @@ if __name__ == "__main__":
     z, opp = read_panel(cal)
     z, folds = fit(z, cal)
     summarize(z, cal, folds, opp)
-
-
